@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Sono</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind = window.tailwind || {};
+      tailwind.config = { darkMode: 'class' };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+</head>
+<body class="antialiased min-h-screen bg-white text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+    <header class="py-6 md:py-8">
+        <div class="max-w-3xl mx-auto px-4 flex items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-4xl font-bold tracking-tight dark:text-white">Calculadora de Sono</h1>
+                <p class="text-slate-600 mt-1 dark:text-slate-400">Planeje seus ciclos de 90 minutos para acordar melhor</p>
+            </div>
+            <button id="theme-toggle" class="shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/5" aria-label="Alternar tema">
+                <span id="theme-icon">🌙</span>
+                <span class="hidden sm:inline">Tema</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pb-8">
+        <section class="bg-slate-50 border border-slate-200 rounded-xl shadow p-5 md:p-6 transition-colors duration-300 dark:bg-slate-900/60 dark:border-white/10">
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-xl transition-colors dark:bg-white/10" role="tablist" aria-label="Selecionar modo">
+                <button id="modo-dormir" class="transition-colors px-4 py-3 rounded-lg font-semibold" role="tab" aria-selected="true" aria-controls="panel-dormir">Vou dormir</button>
+                <button id="modo-acordar" class="transition-colors px-4 py-3 rounded-lg font-semibold" role="tab" aria-selected="false" aria-controls="panel-acordar">Preciso acordar</button>
+            </div>
+
+            <div class="mt-4" id="panel-dormir" role="tabpanel" aria-labelledby="modo-dormir">
+                <label for="horaDormir" class="text-slate-600 mb-2 block dark:text-slate-400">Que horas você vai deitar?</label>
+                <input type="time" id="horaDormir" class="w-full text-lg px-3 py-3 rounded-lg bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-colors dark:bg-slate-900 dark:border-white/10" required>
+            </div>
+
+            <div class="hidden mt-4" id="panel-acordar" role="tabpanel" aria-labelledby="modo-acordar">
+                <label for="horaAcordar" class="text-slate-600 mb-2 block dark:text-slate-400">Que horas você precisa acordar?</label>
+                <input type="time" id="horaAcordar" class="w-full text-lg px-3 py-3 rounded-lg bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 transition-colors dark:bg-slate-900 dark:border-white/10" required>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 mt-4">
+                <label class="inline-flex items-center gap-2">
+                    <input type="checkbox" id="considerarAdormecer" checked>
+                    <span>Considerar ~15 min para adormecer</span>
+                </label>
+                <label class="inline-flex items-center gap-2">
+                    <span class="text-slate-600 dark:text-slate-400">Máximo de sono</span>
+                    <select id="maxSono" class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-900 dark:bg-slate-900 dark:border-white/10 dark:text-slate-100">
+                        <option value="540" selected>até 9h</option>
+                        <option value="450">até 7h30</option>
+                        <option value="360">até 6h</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="flex gap-2 mt-4">
+                <button id="calcular" class="hover:brightness-105 bg-gradient-to-r from-violet-600 to-violet-700 text-white px-4 py-3 rounded-lg font-semibold">Calcular</button>
+                <button id="limpar" class="border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 py-3 rounded-lg font-semibold transition-colors dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5" aria-label="Limpar resultados">Limpar</button>
+            </div>
+
+            <div id="resultado" aria-live="polite"></div>
+        </section>
+
+        <section class="text-slate-600 mt-5 text-center dark:text-slate-400">
+            <p>Uma noite de sono é composta por ciclos de ~90 minutos. Tente acordar ao final de um ciclo para se sentir mais disposto.</p>
+        </section>
+    </main>
+
+    <footer class="text-center text-slate-600 py-6 dark:text-slate-400">
+        <div class="max-w-3xl mx-auto px-4">
+            <small>Feito com cuidado para o seu descanso. ☾</small>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Preenche inputs com horário atual por conveniência
+        (function(){
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const current = `${hh}:${mm}`;
+            const horaDormir = document.getElementById('horaDormir');
+            const horaAcordar = document.getElementById('horaAcordar');
+            if (horaDormir && !horaDormir.value) horaDormir.value = current;
+            if (horaAcordar && !horaAcordar.value) horaAcordar.value = current;
+        })();
+    </script>
+</body>
+</html>
+
